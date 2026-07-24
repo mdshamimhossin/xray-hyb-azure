@@ -1,0 +1,45 @@
+name: Trigger auto deployment for xray-app
+
+# When this action will be executed
+on:
+  # Automatically trigger it when detected changes in repo
+  push:
+    branches: 
+      [ main ]
+    paths:
+    - '**'
+    - '.github/workflows/xray-app-AutoDeployTrigger-62147e98-f48b-44a5-bbc5-8055c1cc42a3.yml'
+
+  # Allow manual trigger 
+  workflow_dispatch:
+      
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout to the branch
+        uses: actions/checkout@v2
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.XRAYAPP_AZURE_CREDENTIALS }}
+
+      - name: Build and push container image to registry
+        uses: azure/container-apps-deploy-action@v2
+        with:
+          appSourcePath: ${{ github.workspace }}
+          _dockerfilePathKey_: _dockerfilePath_
+          _targetLabelKey_: _targetLabel_
+          registryUrl: cadcd5a42589acr.azurecr.io
+          registryUsername: ${{ secrets.XRAYAPP_REGISTRY_USERNAME }}
+          registryPassword: ${{ secrets.XRAYAPP_REGISTRY_PASSWORD }}
+          containerAppName: xray-app
+          resourceGroup: xray-rg
+          imageToBuild: cadcd5a42589acr.azurecr.io/xray-app:${{ github.sha }}
+          
+            
+
+     
+
